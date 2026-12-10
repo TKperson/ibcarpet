@@ -4,7 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ContainersMixin",
-		"DefaultDispenseItemBehaviorMixin",
+		"DropItemDispenseBehaviorMixin",
 		"PistonBaseBlockMixin",
 		"ProjectileMixin",
 		"VehicleEntityMixin"

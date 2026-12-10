@@ -25,25 +25,22 @@ import java.util.function.Supplier;
 
 @Mixin(PistonBaseBlock.class)
 public class PistonBaseBlockMixin {
-    @WrapOperation(method = "moveBlocks", at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/piston/PistonBaseBlock;dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V"
-    ))
+    @WrapOperation(method = "moveBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/piston/PistonBaseBlock;dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V"))
     private void dropResources(
             BlockState blockState,
             LevelAccessor level,
             BlockPos blockPos,
             @Nullable BlockEntity blockEntity,
-            Operation<Void> original
-    ) {
+            Operation<Void> original) {
         if (!IBCarpetSettings.insaneBehaviors) {
             original.call(blockState, level, blockPos, blockEntity);
             return;
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            Block.getDrops(blockState, serverLevel, blockPos, blockEntity).forEach(stack -> customPopResource(serverLevel, blockPos, stack));
-            blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
+            Block.getDrops(blockState, serverLevel, blockPos, blockEntity, null, ItemStack.EMPTY)
+                    .forEach(stack -> customPopResource(serverLevel, blockPos, stack));
+            blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true, null);
         }
     }
 
@@ -60,9 +57,11 @@ public class PistonBaseBlockMixin {
         double velocityY = 0.2;
         double velocityZ = distribution.sampleUnit() * 0.2 - 0.1;
 
-        Supplier<ItemEntity> entityFactory = () -> new ItemEntity(level, x, y, z, itemStack, velocityX, velocityY, velocityZ);
+        Supplier<ItemEntity> entityFactory = () -> new ItemEntity(level, x, y, z, itemStack, velocityX, velocityY,
+                velocityZ);
 
-        if (level instanceof ServerLevel serverLevel && !itemStack.isEmpty() && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
+        if (level instanceof ServerLevel serverLevel && !itemStack.isEmpty()
+                && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
             ItemEntity entity = entityFactory.get();
             entity.setDefaultPickUpDelay();
             level.addFreshEntity(entity);
