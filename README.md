@@ -17,67 +17,6 @@ actions:
 - Dispensing RNG (dispensers, crafters, droppers)
 - Projectiles
 
-## Repository layout
-
-- [`common/`](./common): source code and resources shared by every supported
-  version, such as the distributions and common mixins.
-- [`version/`](./version): version-specific sources, mixin configuration,
-  `fabric.mod.json`, and `gradle.properties` for each supported Minecraft
-  version.
-- The root Gradle project combines `common/` with one selected version folder.
-
-## Development
-
-The default version is selected by `ibcarpet_version` in
-[`gradle.properties`](./gradle.properties). To build a specific version without
-building every version, pass `-Pibcarpet_version=<version>`:
-
-```bash
-./gradlew build -Pibcarpet_version=26.4.1
-```
-
-Available versions are the folders under `version/`: `1.21.11`, `26.1.2`,
-`26.2`, `26.3`, `26.4`, and `26.4.1`. Each version reads its Fabric, Minecraft,
-dependency, and mod properties from its own `version/<version>/gradle.properties`.
-
-## Releasing
-
-Use the release script with a version folder name. It updates that version's
-`mod_version` to include the current date (`YY.MM.DD`), commits the change, and
-creates a matching tag:
-
-```bash
-./script/release.sh 26.4.1
-```
-
-For example, on 2026-12-19 this sets
-`mod_version=26.4.1-26.12.19` in `version/26.4.1/gradle.properties` and creates
-the tag `26.4.1-26.12.19`. The script prints the command to push the release,
-which looks like:
-
-```bash
-git push origin main 26.4.1-26.12.19
-```
-
-You can still tag a commit with multiple version tags manually, for example:
-
-```bash
-git tag 26.4.1
-git tag 26.4
-git push origin main 26.4.1 26.4
-```
-
-The tag name selects the version folder to build. Tags such as `v26.4.1` and
-date-suffixed tags such as `26.4.1-26.12.19` are also recognized. When publishing
-to Modrinth, the changelog is generated from the commit messages between the
-previous tag for that version and the pushed tag. If the version has no earlier
-tag, the previous reachable tag is used as the starting point. The Modrinth
-project description is also synced from this README on each tag release, with
-image URLs converted to GitHub raw URLs so they render on Modrinth. The
-`MODRINTH_TOKEN` secret must have both the `CREATE_VERSION` and `PROJECT_WRITE`
-scopes. You can also run the `build-and-release` workflow manually from the
-Actions tab to sync the description without publishing a release.
-
 ## Usage
 
 To start using IBCarpet (Insane Behaviors Carpet), run
@@ -232,3 +171,64 @@ of the droppers might never hit the edge cases. After leaving JoaCarpet's insane
 behavior running for hours, you can encounter a dropper dispensing items at
 basically the same location. This is because the "cuts" value gets way too big,
 so the increment step between each item dispense is almost 0.
+
+## Repository layout
+
+- [`common/`](./common): source code and resources shared by every supported
+  version, such as the distributions and common mixins.
+- [`version/`](./version): version-specific sources, mixin configuration,
+  `fabric.mod.json`, and `gradle.properties` for each supported Minecraft
+  version.
+- The root Gradle project combines `common/` with one selected version folder.
+
+## Development
+
+The default version is selected by `ibcarpet_version` in
+[`gradle.properties`](./gradle.properties). To build a specific version without
+building every version, pass `-Pibcarpet_version=<version>`:
+
+```bash
+./gradlew build -Pibcarpet_version=26.4.1
+```
+
+Available versions are the folders under `version/`: `1.21.11`, `26.1.2`,
+`26.2`, `26.3`, `26.4`, and `26.4.1`. Each version reads its Fabric, Minecraft,
+dependency, and mod properties from its own `version/<version>/gradle.properties`.
+
+## Releasing
+
+Use the release script with a version folder name. It updates that version's
+`mod_version` to include the current date (`YY.MM.DD`), commits the change, and
+creates a matching tag:
+
+```bash
+./script/release.sh 26.4.1
+```
+
+For example, on 2026-12-19 this sets
+`mod_version=26.4.1-26.12.19` in `version/26.4.1/gradle.properties` and creates
+the tag `26.4.1-26.12.19`. The script prints the command to push the release,
+which looks like:
+
+```bash
+git push origin main 26.4.1-26.12.19
+```
+
+You can still tag a commit with multiple version tags manually, for example:
+
+```bash
+git tag 26.4.1
+git tag 26.4
+git push origin main 26.4.1 26.4
+```
+
+The tag name selects the version folder to build. Tags such as `v26.4.1` and
+date-suffixed tags such as `26.4.1-26.12.19` are also recognized. When publishing
+to Modrinth, the changelog is generated from the commit messages between the
+previous tag for that version and the pushed tag. If the version has no earlier
+tag, the previous reachable tag is used as the starting point. The Modrinth
+project description is also synced from this README on each tag release, with
+image URLs converted to GitHub raw URLs so they render on Modrinth. The
+`MODRINTH_TOKEN` secret must have both the `CREATE_VERSION` and `PROJECT_WRITE`
+scopes. You can also run the `build-and-release` workflow manually from the
+Actions tab to sync the description without publishing a release.
