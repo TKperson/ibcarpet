@@ -42,13 +42,29 @@ dependency, and mod properties from its own `version/<version>/gradle.properties
 
 ## Releasing
 
-GitHub Actions builds and releases the version matching each pushed tag. You can
-tag the same commit with multiple version tags, for example:
+Use the release script with a version folder name. It updates that version's
+`mod_version` to include the current date (`YY.MM.DD`), commits the change, and
+creates a matching tag:
+
+```bash
+./script/release.sh 26.4.1
+```
+
+For example, on 2026-12-19 this sets
+`mod_version=26.4.1-26.12.19` in `version/26.4.1/gradle.properties` and creates
+the tag `26.4.1-26.12.19`. The script prints the command to push the release,
+which looks like:
+
+```bash
+git push origin main 26.4.1-26.12.19
+```
+
+You can still tag a commit with multiple version tags manually, for example:
 
 ```bash
 git tag 26.4.1
 git tag 26.4
-git push origin 26.4.1 26.4
+git push origin main 26.4.1 26.4
 ```
 
 The tag name selects the version folder to build. Tags such as `v26.4.1` and
