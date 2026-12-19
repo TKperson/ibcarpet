@@ -214,6 +214,10 @@ which looks like:
 git push origin main 26.4.1-26.12.19
 ```
 
+If that tag already exists locally or on the remote, the script deletes it and
+recreates it at the current branch's HEAD. The remote defaults to `origin` and
+can be overridden with `RELEASE_REMOTE=<remote>`.
+
 You can still tag a commit with multiple version tags manually, for example:
 
 ```bash

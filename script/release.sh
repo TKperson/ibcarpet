@@ -37,11 +37,7 @@ if ! grep -q '^mod_version=' "$PROPS_FILE"; then
 fi
 
 TAG="${VERSION}-$(date +%y.%m.%d)"
-
-if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-    echo "Error: tag '${TAG}' already exists." >&2
-    exit 1
-fi
+REMOTE="${RELEASE_REMOTE:-origin}"
 
 if grep -qx "mod_version=${TAG}" "$PROPS_FILE"; then
     echo "mod_version is already ${TAG}"
@@ -55,7 +51,21 @@ else
     git commit -m "chore: release ${TAG}"
 fi
 
+if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+    echo "Removing existing local tag ${TAG}"
+    git tag -d "$TAG"
+fi
+
+if git remote get-url "$REMOTE" >/dev/null 2>&1; then
+    if git ls-remote --exit-code --tags "$REMOTE" "refs/tags/${TAG}" >/dev/null 2>&1; then
+        echo "Removing existing remote tag ${TAG} from ${REMOTE}"
+        git push "$REMOTE" --delete "$TAG"
+    fi
+else
+    echo "Warning: remote '${REMOTE}' not found; skipping remote tag cleanup." >&2
+fi
+
 git tag "$TAG"
 
 echo "Created tag ${TAG} for version ${VERSION}"
-echo "Push with: git push origin ${BRANCH} ${TAG}"
+echo "Push with: git push ${REMOTE} ${BRANCH} ${TAG}"
