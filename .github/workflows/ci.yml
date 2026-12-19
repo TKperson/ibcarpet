@@ -153,3 +153,50 @@ jobs:
           loaders: fabric
           game-versions: ${{ steps.version.outputs.version }}
           files: build/libs/ibcarpet-${{ steps.version.outputs.mod_version }}.jar
+      - name: Sync Modrinth project description
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          raw_base = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/"
+
+          # Make relative image paths resolve when the README is rendered on Modrinth.
+          readme = re.sub(
+              r"(!\[[^\]]*\]\()\./",
+              lambda match: match.group(1) + raw_base,
+              readme,
+          )
+
+          relative_images = re.findall(r"!\[[^\]]*\]\((?!https?://)[^)]+\)", readme)
+          if relative_images:
+              raise SystemExit(f"README still has non-absolute image URLs: {relative_images}")
+
+          request = urllib.request.Request(
+              "https://api.modrinth.com/v2/project/dZhnUIjT",
+              data=json.dumps({"body": readme}).encode("utf-8"),
+              method="PATCH",
+              headers={
+                  "Authorization": f"Bearer {os.environ['MODRINTH_TOKEN']}",
+                  "Content-Type": "application/json",
+                  "User-Agent": f"ibcarpet-ci ({os.environ['GITHUB_REPOSITORY']})",
+              },
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  print(f"Modrinth project description updated (HTTP {response.status})")
+          except urllib.error.HTTPError as error:
+              print(error.read().decode("utf-8", errors="replace"))
+              raise
+          PY

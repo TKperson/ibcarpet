@@ -55,7 +55,9 @@ The tag name selects the version folder to build. Tags such as `v26.4.1` and
 date-suffixed tags such as `26.4.1-26.12.19` are also recognized. When publishing
 to Modrinth, the changelog is generated from the commit messages between the
 previous tag for that version and the pushed tag. If the version has no earlier
-tag, the previous reachable tag is used as the starting point.
+tag, the previous reachable tag is used as the starting point. The Modrinth
+project description is also synced from this README on each tag release, with
+image URLs converted to GitHub raw URLs so they render on Modrinth.
 
 ## Usage
 
@@ -103,7 +105,7 @@ distribution. If we run this a bunch of times and collect the outputs into a
 histogram where the Y-axis is the probability that numbers in that range on the
 X-axis get picked, it will look like this:
 
-![Triangle Distribution](./assets/triangle_distribution.png)
+![Triangle Distribution](https://raw.githubusercontent.com/TKperson/ibcarpet/main/assets/triangle_distribution.png)
 
 The shape looks like a triangle where the peak is at 0 and the frequency
 decreases as the RNG generates numbers closer to -1 and 1. This is exactly the
@@ -120,7 +122,7 @@ Carpet extension allows players to catch those events much faster.
 
 ### Uniform Distribution
 
-![Uniform Distribution](./assets/uniform_distribution.png)
+![Uniform Distribution](https://raw.githubusercontent.com/TKperson/ibcarpet/main/assets/uniform_distribution.png)
 
 All numbers are equally likely to be picked within this distribution. This is
 useful when testing a design over a long period of time. A uniform distribution
@@ -128,7 +130,7 @@ will most likely catch all edge cases when given enough time.
 
 ### Bimodal Distribution
 
-![Bimodal Distribution](./assets/bimodal_distribution.png)
+![Bimodal Distribution](https://raw.githubusercontent.com/TKperson/ibcarpet/main/assets/bimodal_distribution.png)
 
 This distribution is the complete opposite of the triangle distribution: all
 the unlikely events from the triangle distribution are likely to happen in the
@@ -141,7 +143,7 @@ closer to `1` mean "very extreme edges." The default extremeness value is `0.5`.
 
 ### Trimodal Distribution
 
-![Trimodal Distribution](./assets/trimodal_distribution.png)
+![Trimodal Distribution](https://raw.githubusercontent.com/TKperson/ibcarpet/main/assets/trimodal_distribution.png)
 
 This distribution is similar to the bimodal distribution, but values around -1,
 0, and 1 are more likely to happen instead of just values around -1 and 1. The
@@ -162,7 +164,7 @@ bimodal extremeness value changes its distribution.
 
 ### Discrete Distribution
 
-![Discrete Distribution](./assets/discrete_distribution.png)
+![Discrete Distribution](https://raw.githubusercontent.com/TKperson/ibcarpet/main/assets/discrete_distribution.png)
 
 Unlike the other distributions, the discrete distribution is not continuous. It
 picks numbers randomly based on a pre-determined set of possible numbers. This
