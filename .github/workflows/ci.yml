@@ -198,5 +198,13 @@ jobs:
                   print(f"Modrinth project description updated (HTTP {response.status})")
           except urllib.error.HTTPError as error:
               print(error.read().decode("utf-8", errors="replace"))
+              if error.code in (401, 403):
+                  raise SystemExit(
+                      "Failed to update the Modrinth project description. "
+                      "The MODRINTH_TOKEN secret must have the PROJECT_WRITE scope "
+                      "(in addition to CREATE_VERSION for publishing versions). "
+                      "Create or update a token at https://modrinth.com/settings/pats "
+                      "and update the repository secret."
+                  ) from None
               raise
           PY

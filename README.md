@@ -73,7 +73,9 @@ to Modrinth, the changelog is generated from the commit messages between the
 previous tag for that version and the pushed tag. If the version has no earlier
 tag, the previous reachable tag is used as the starting point. The Modrinth
 project description is also synced from this README on each tag release, with
-image URLs converted to GitHub raw URLs so they render on Modrinth.
+image URLs converted to GitHub raw URLs so they render on Modrinth. The
+`MODRINTH_TOKEN` secret must have both the `CREATE_VERSION` and `PROJECT_WRITE`
+scopes.
 
 ## Usage
 
