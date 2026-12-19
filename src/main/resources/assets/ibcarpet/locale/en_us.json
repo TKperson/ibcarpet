@@ -1,7 +1,0 @@
-{
-  "carpet.rule.insaneBehaviors.desc": "Replaces the random values used by droppers, projectiles, and piston-broken blocks with values from the selected distribution.",
-  "carpet.rule.ibDistribution.desc": "Selects the random distribution used by IBCarpet. Use different distributions to control how often values near the center or extremes are generated.",
-  "carpet.rule.ibDiscreteCuts.desc": "Sets the number of evenly spaced cuts used by the discrete distribution. More cuts create more possible values and make the distribution approach uniform. 0 cuts gives only 0 and 1.",
-  "carpet.rule.ibBimodalExtremeness.desc": "Controls how strongly the bimodal distribution favors extreme values. 0 is uniform; higher values make values near -1 and 1 more likely. Must be less than 1.",
-  "carpet.rule.ibTrimodalExtremeness.desc": "Controls how strongly the trimodal distribution favors values near -1, 0, and 1. 0 is uniform; higher values increase the chance of these values. Must be less than 1."
-}

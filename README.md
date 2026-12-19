@@ -1,31 +1,73 @@
 # ibcarpet
 
-A carpet extension mod. A port of
+A Carpet extension mod and a port of
 [JoaCarpet](https://github.com/JoakimThorsen/JoaCarpet)'s insane behavior
-feature to the newer version of Minecraft.
+feature to newer versions of Minecraft.
 
-Insane behavior is used to test item entity RNG by giving user control over the
-random number generator to forcibly generate highly unlikely numbers without
-waiting for hours.
+Insane behavior is used to test item entity RNG by giving the user control over
+the random number generator to forcibly generate highly unlikely numbers
+without waiting for hours.
 
-Currently, this extension supports item entity RNG controls over the following actions:
+Currently, this extension supports item entity RNG control for the following
+actions:
 
-- Breaking minecart
-- Piston breaking blocks
-- Breaking containers (chest, dropper, hopper)
-- Dispense RNG (dispenser, crafter, dropper)
-- Projectile
+- Breaking minecarts
+- Pistons breaking blocks
+- Breaking containers (chests, droppers, hoppers)
+- Dispensing RNG (dispensers, crafters, droppers)
+- Projectiles
+
+## Repository layout
+
+- [`common/`](./common): source code and resources shared by every supported
+  version, such as the distributions and common mixins.
+- [`version/`](./version): version-specific sources, mixin configuration,
+  `fabric.mod.json`, and `gradle.properties` for each supported Minecraft
+  version.
+- The root Gradle project combines `common/` with one selected version folder.
+
+## Development
+
+The default version is selected by `ibcarpet_version` in
+[`gradle.properties`](./gradle.properties). To build a specific version without
+building every version, pass `-Pibcarpet_version=<version>`:
+
+```bash
+./gradlew build -Pibcarpet_version=26.4.1
+```
+
+Available versions are the folders under `version/`: `1.21.11`, `26.1.2`,
+`26.2`, `26.3`, `26.4`, and `26.4.1`. Each version reads its Fabric, Minecraft,
+dependency, and mod properties from its own `version/<version>/gradle.properties`.
+
+## Releasing
+
+GitHub Actions builds and releases the version matching each pushed tag. You can
+tag the same commit with multiple version tags, for example:
+
+```bash
+git tag 26.4.1
+git tag 26.4
+git push origin 26.4.1 26.4
+```
+
+The tag name selects the version folder to build. Tags such as `v26.4.1` and
+date-suffixed tags such as `26.4.1-26.12.19` are also recognized. When publishing
+to Modrinth, the changelog is generated from the commit messages between the
+previous tag for that version and the pushed tag. If the version has no earlier
+tag, the previous reachable tag is used as the starting point.
 
 ## Usage
 
-To start using IBCarpet (Insane Behaviors Carpet): `/carpet insaneBehaviors
-true`. Put false instead of true if you want to turn everything off.
+To start using IBCarpet (Insane Behaviors Carpet), run
+`/carpet insaneBehaviors true`. Use `false` instead of `true` to turn everything
+off.
 
-By default, ibcarpet uses the trimodal distribution with an extremeness value of
-0.5. The distributions provided by this mod can be configured using `/carpet
-ibDistribution <distributionName>`. Distributions controls how random numbers
-are picked. Read the distribution description below to understand when to use
-what.
+By default, IBCarpet uses the trimodal distribution with an extremeness value of
+0.5. The distributions provided by this mod can be configured using
+`/carpet ibDistribution <distributionName>`. Distributions control how random
+numbers are picked. Read the distribution descriptions below to understand when
+to use each one.
 
 ## Distributions
 
@@ -38,11 +80,11 @@ what.
 ### Triangle Distribution
 
 This is the random number generator used by most of Minecraft's default item
-entity position and velocity RNG. IBCarpet replaces these triangle distribution
-random numbers with custom ones where the users can freely modify to fit their
-needs. Some of the RNG replaced by IBCarpet are from a uniform distribution
-instead of triangle distribution, but it does not affect the overall purpose of
-IBCarpet at all.
+entity position and velocity RNG. IBCarpet replaces these triangle-distribution
+random numbers with custom ones that users can freely modify to fit their
+needs. Some of the RNG replaced by IBCarpet comes from a uniform distribution
+instead of a triangle distribution, but this does not affect the overall purpose
+of IBCarpet.
 
 Here's the current implementation of Minecraft's triangle distribution RNG:
 
@@ -52,81 +94,80 @@ default double triangle(final double mean, final double spread) {
 }
 ```
 
-`this.nextDouble()` generates a number within `[0, 1)` uniformly. `mean` and
-`spread` are constants most of the time, and they are not something we need to
-worry about for understanding how to use IBCarpet.
+`this.nextDouble()` generates a uniformly distributed number within `[0, 1)`.
+`mean` and `spread` are usually constants, and they are not something we need to
+worry about when learning how to use IBCarpet.
 
 `this.nextDouble() - this.nextDouble()` is what gives the shape of the triangle
 distribution. If we run this a bunch of times and collect the outputs into a
-histogram where the Y-axis is the probability of numbers within that range on
-the X-axis getting picked, it will look like this:
+histogram where the Y-axis is the probability that numbers in that range on the
+X-axis get picked, it will look like this:
 
 ![Triangle Distribution](./assets/triangle_distribution.png)
 
-The shape looks like a triangle where the peak is at 0, and the frequency
+The shape looks like a triangle where the peak is at 0 and the frequency
 decreases as the RNG generates numbers closer to -1 and 1. This is exactly the
-behavior we see in vanilla Minecraft. For example, a dropper dispenses items into
-random directions, but from time to time, there will be one or a few items that
-travels further than the rest. This is due to Minecraft's RNG picking
-numbers from a triangle distribution; it mimics a normal distribution (bell
-curve) where values further from the center are highly unlikely to happen, but
-will happen eventually given enough time.
+behavior we see in vanilla Minecraft. For example, a dropper dispenses items in
+random directions, but from time to time, one or a few items travel further than
+the rest. This is due to Minecraft's RNG picking numbers from a triangle
+distribution; it mimics a normal distribution (bell curve), where values further
+from the center are highly unlikely to happen, but will happen eventually given
+enough time.
 
-This is the reason why insane behaviors is useful to a lot of technical
-players. Instead of testing/waiting for a really long time to catch highly
-unlikely events, this carpet extension allows players to catch those events
-much faster.
+This is why insane behaviors are useful to many technical players. Instead of
+testing or waiting for a really long time to catch highly unlikely events, this
+Carpet extension allows players to catch those events much faster.
 
 ### Uniform Distribution
 
 ![Uniform Distribution](./assets/uniform_distribution.png)
 
-All numbers are equally likely to be picked inside of this distribution. This
-is useful when testing a design for a long period of time. Uniform distribution
+All numbers are equally likely to be picked within this distribution. This is
+useful when testing a design over a long period of time. A uniform distribution
 will most likely catch all edge cases when given enough time.
 
 ### Bimodal Distribution
 
 ![Bimodal Distribution](./assets/bimodal_distribution.png)
 
-This distribution is the complete opposite of triangle distribution, where all
-the unlikely events from the triangle distribution are likely to happen in
-the bimodal distribution. This is useful to test only the very rare edge cases.
+This distribution is the complete opposite of the triangle distribution: all
+the unlikely events from the triangle distribution are likely to happen in the
+bimodal distribution. This is useful for testing only the very rare edge cases.
 
-The extremeness of this distribution can be configured using `/carpet
-ibBimodalExtremeness <value>`. `value` can be a number between `0` and `1`, but
-can't be exactly `1`. `0` means uniform distribution and values closer to `1`
-means "very extreme edges." The default extremeness value is `0.5`.
+The extremeness of this distribution can be configured using
+`/carpet ibBimodalExtremeness <value>`. `value` can be a number between `0` and
+`1`, but it cannot be exactly `1`. `0` means a uniform distribution, and values
+closer to `1` mean "very extreme edges." The default extremeness value is `0.5`.
 
 ### Trimodal Distribution
 
 ![Trimodal Distribution](./assets/trimodal_distribution.png)
 
-This distribution is similar to bimodal, but values around -1, 0, and 1 are
-more likely to happen instead of just values around -1 and 1. Bimodal
-distribution is not great at covering axis-aligned extremes. For example, when
-an item is dispensed from a dropper, it will pick a random velocity vector in
-the X and Z axes. Bimodal can only increase the probability of both X and Z to
-an extreme, it cannot increase only one axis at a time. This means, in this
-case, if bimodal has a high extreme value, it's only useful for testing items
-being dispensed diagonally, which can miss some edge cases that happen when
-items travel parallel to the world axes.
+This distribution is similar to the bimodal distribution, but values around -1,
+0, and 1 are more likely to happen instead of just values around -1 and 1. The
+bimodal distribution is not great at covering axis-aligned extremes. For
+example, when an item is dispensed from a dropper, it picks a random velocity
+vector along the X and Z axes. Bimodal can only increase the probability of both
+X and Z being extreme; it cannot increase only one axis at a time. This means
+that, in this case, if bimodal has a high extremeness value, it is only useful
+for testing items being dispensed diagonally, which can miss some edge cases
+that happen when items travel parallel to the world axes.
 
-The extremeness of this distribution can be configured using `/carpet
-ibTrimodalExtremeness <value>`. `value` can be a number between 0 and 1, but
-can't be 1. `0` means uniform distribution and values closer to `1` means "very
-extreme edges and center." The default extremeness value is `0.5`. Note that
-this value does not change the distribution as much as the bimodal extremeness
-value to its distribution.
+The extremeness of this distribution can be configured using
+`/carpet ibTrimodalExtremeness <value>`. `value` can be a number between 0 and
+1, but it cannot be 1. `0` means a uniform distribution, and values closer to
+`1` mean "very extreme edges and center." The default extremeness value is
+`0.5`. Note that this value does not change the distribution as much as the
+bimodal extremeness value changes its distribution.
 
 ### Discrete Distribution
 
 ![Discrete Distribution](./assets/discrete_distribution.png)
 
-Unlike the other distributions, discrete distribution is not continuous. It
-picks number randomly based on a pre-determined set of possible numbers. This
+Unlike the other distributions, the discrete distribution is not continuous. It
+picks numbers randomly based on a pre-determined set of possible numbers. This
 set of numbers can be configured using `/carpet ibDiscreteCuts <value>`. It's
-better to show the pattern than explaining how discrete random numbers are
+better to show the pattern than to explain how discrete random numbers are
 generated in IBCarpet.
 
 Here's the pattern:
@@ -137,36 +178,36 @@ Here's the pattern:
 - Cut = 3, possible numbers are `[0, 0.25, 0.5, 0.75, 1]`
 
 The possible numbers are like evenly slicing up a cake. The space between each
-cut becomes thinner as the number of cuts increases. A value is picked from
-this set of possible numbers as the generated number. As the number of cuts
-approaches infinity, the distribution becomes uniform.
+cut becomes thinner as the number of cuts increases. A value is picked from this
+set of possible numbers as the generated number. As the number of cuts approaches
+infinity, the distribution becomes uniform.
 
-Discrete distribution is useful to test most of the possible edge cases very
-quickly. Since it has a limited amount of possible numbers, it's very easy to
-generate extreme values. Please do remember that discrete distribution can help
-players to quickly generate many important and unique extreme values, but it
+The discrete distribution is useful for testing most of the possible edge cases
+very quickly. Since it has a limited number of possible values, it's very easy
+to generate extreme values. Please remember that the discrete distribution can
+help players quickly generate many important and unique extreme values, but it
 does not cover all possibilities.
 
 Unlike other distributions, this one has a range of `[-1, 1]` (inclusive)
 instead of `(-1, 1)` (exclusive).
 
-The default number of cuts is `4`. Discrete distribution supersedes the
+The default number of cuts is `4`. The discrete distribution supersedes the
 systematic method of generating random numbers used in the original JoaCarpet
 extension.
 
-## Differences between JoaCarpet
+## Differences from JoaCarpet
 
-JoaCarpet generates random number similar to the discrete distribution. However,
-two main differences are that discrete distribution is independent (previous
-generation does not affect the current generation) and JoaCarpet is not
-memoryless (has a counter that remembers how many times random has been
-called). JoaCarpet's approach is to start off with the most extreme numbers: 0
-and 1. When the counter reaches 1, it resets, and automatically increase the
-number of cuts so that the next iteration will loop through 0, 0.5, and 1. One
-major issue with this approach is that it requires manual user input to reset
-the counter and the counter are shared between all item entity randomlization
-events. If you have multiple droppers doing the same thing, some of the
-droppers might never hit the edge cases. After leaving JoaCarpet insane
-behavior running for hours, you can encounter dropper basically dispensing
-items at the same location. This is because the "cuts" value is getting way too
-big so the increment step between each item dispense is almost 0.
+JoaCarpet generates random numbers similarly to the discrete distribution.
+However, the two main differences are that the discrete distribution is
+independent (the previous generation does not affect the current generation)
+and JoaCarpet is not memoryless (it has a counter that remembers how many times
+random has been called). JoaCarpet's approach is to start with the most extreme
+numbers: 0 and 1. When the counter reaches 1, it resets and automatically
+increases the number of cuts so that the next iteration loops through 0, 0.5,
+and 1. One major issue with this approach is that it requires manual user input
+to reset the counter, and the counter is shared between all item entity
+randomization events. If you have multiple droppers doing the same thing, some
+of the droppers might never hit the edge cases. After leaving JoaCarpet's insane
+behavior running for hours, you can encounter a dropper dispensing items at
+basically the same location. This is because the "cuts" value gets way too big,
+so the increment step between each item dispense is almost 0.

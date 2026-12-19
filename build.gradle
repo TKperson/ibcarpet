@@ -1,10 +1,46 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// Versions are resolved in settings.gradle from the selected version's gradle.properties.
+	id 'net.fabricmc.fabric-loom' apply false
+	id 'net.fabricmc.fabric-loom-remap' apply false
 	id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+def selectedVersion = gradle.ext.ibcarpetVersion
+def versionProperties = gradle.ext.ibcarpetVersionProperties
+def loomPluginId = versionProperties.getProperty('loom_plugin', 'net.fabricmc.fabric-loom')
+def usesRemapLoom = loomPluginId == 'net.fabricmc.fabric-loom-remap'
+
+if (usesRemapLoom) {
+	apply plugin: 'net.fabricmc.fabric-loom-remap'
+} else {
+	apply plugin: 'net.fabricmc.fabric-loom'
+}
+
+def minecraftVersion = versionProperties.getProperty('minecraft_version')
+def loaderVersion = versionProperties.getProperty('loader_version')
+def fabricApiVersion = versionProperties.getProperty('fabric_api_version')
+def carpetVersion = versionProperties.getProperty('carpet_version')
+def javaVersion = versionProperties.getProperty('java_version', '25').toInteger()
+
+version = versionProperties.getProperty('mod_version')
+group = versionProperties.getProperty('maven_group')
+
+sourceSets {
+	main {
+		java {
+			srcDirs = [
+				rootProject.file('common/src/main/java'),
+				rootProject.file("version/${selectedVersion}/src/main/java"),
+			]
+		}
+		resources {
+			srcDirs = [
+				rootProject.file('common/src/main/resources'),
+				rootProject.file("version/${selectedVersion}/src/main/resources"),
+			]
+		}
+	}
+}
 
 repositories {
 	// Add repositories to retrieve artifacts from in here.
@@ -27,22 +63,27 @@ repositories {
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// To change the versions see the selected version's gradle.properties file
+	minecraft "com.mojang:minecraft:${minecraftVersion}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	if (usesRemapLoom) {
+		mappings loom.officialMojangMappings()
 
-	// Carpet
-	implementation "maven.modrinth:carpet:${project.carpet_version}"
+		modImplementation "net.fabricmc:fabric-loader:${loaderVersion}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+		modImplementation "maven.modrinth:carpet:${carpetVersion}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${loaderVersion}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+		implementation "maven.modrinth:carpet:${carpetVersion}"
+	}
 }
 
 processResources {
 	def modProperties = [
-		"id": project.mod_id,
-		"version": project.mod_version,
-		"name": project.mod_name,
+		"id": versionProperties.getProperty('mod_id'),
+		"version": versionProperties.getProperty('mod_version'),
+		"name": versionProperties.getProperty('mod_name'),
 	]
 
 	inputs.properties(modProperties)
@@ -53,7 +94,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaVersion
 }
 
 java {
@@ -62,8 +103,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
 }
 
 jar {

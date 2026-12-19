@@ -7,7 +7,53 @@ pluginManagement {
 		mavenCentral()
 		gradlePluginPortal()
 	}
+
+	// Resolve the Loom plugin from the selected version's gradle.properties.
+	def selectedVersion = providers.gradleProperty('ibcarpet_version').getOrElse('26.4.1')
+	def versionPropertiesFile = settings.rootDir.toPath()
+			.resolve('version')
+			.resolve(selectedVersion)
+			.resolve('gradle.properties')
+			.toFile()
+
+	if (!versionPropertiesFile.isFile()) {
+		def availableVersions = settings.rootDir.toPath()
+				.resolve('version')
+				.toFile()
+				.listFiles()
+				?.findAll { it.directory }
+				?.collect { it.name }
+				?.sort()
+				?.join(', ')
+		throw new GradleException(
+				"Unknown version '${selectedVersion}'. " +
+				"Available versions: ${availableVersions}. " +
+				"Select one with -Pibcarpet_version=<version>.")
+	}
+
+	def versionProperties = new Properties()
+	versionPropertiesFile.withInputStream { versionProperties.load(it) }
+
+	resolutionStrategy {
+		eachPlugin {
+			if (requested.id.id == 'net.fabricmc.fabric-loom' ||
+					requested.id.id == 'net.fabricmc.fabric-loom-remap') {
+				useModule("net.fabricmc:fabric-loom:${versionProperties.getProperty('loom_version')}")
+			}
+		}
+	}
 }
 
 // Should match your modid
 rootProject.name = 'ibcarpet'
+
+def selectedVersion = providers.gradleProperty('ibcarpet_version').getOrElse('26.4.1')
+def versionPropertiesFile = file("version/${selectedVersion}/gradle.properties")
+if (!versionPropertiesFile.isFile()) {
+	throw new GradleException("Version properties not found: ${versionPropertiesFile}")
+}
+def versionProperties = new Properties()
+versionPropertiesFile.withInputStream { versionProperties.load(it) }
+
+gradle.ext.ibcarpetVersion = selectedVersion
+gradle.ext.ibcarpetVersionProperties = versionProperties

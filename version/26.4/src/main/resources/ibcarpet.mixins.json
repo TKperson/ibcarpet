@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"package": "com.ibcarpet.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ContainersMixin",
+		"DropItemDispenseBehaviorMixin",
+		"PistonBaseBlockMixin",
+		"ProjectileMixin",
+		"VehicleEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
