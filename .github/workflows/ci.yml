@@ -7,6 +7,7 @@ on:
     tags:
       - "*"
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -154,7 +155,7 @@ jobs:
           game-versions: ${{ steps.version.outputs.version }}
           files: build/libs/ibcarpet-${{ steps.version.outputs.mod_version }}.jar
       - name: Sync Modrinth project description
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}

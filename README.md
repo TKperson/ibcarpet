@@ -75,7 +75,8 @@ tag, the previous reachable tag is used as the starting point. The Modrinth
 project description is also synced from this README on each tag release, with
 image URLs converted to GitHub raw URLs so they render on Modrinth. The
 `MODRINTH_TOKEN` secret must have both the `CREATE_VERSION` and `PROJECT_WRITE`
-scopes.
+scopes. You can also run the `build-and-release` workflow manually from the
+Actions tab to sync the description without publishing a release.
 
 ## Usage
 
